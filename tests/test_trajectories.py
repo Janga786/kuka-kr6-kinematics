@@ -87,8 +87,18 @@ def test_lspb_cruise_velocity_is_attained():
     assert np.isclose(mid, 1.25, atol=1e-3)
 
 
+@pytest.mark.parametrize("v", [1.25, -1.25])
+def test_lspb_falling_move_stays_between_its_endpoints(v):
+    """The direction comes from the endpoints, whatever the sign of v."""
+    _, q, qd, _ = lspb(0, 1, 1, 0, v, num_points=400)
+    assert np.isclose(q[0], 1.0)
+    assert np.isclose(q[-1], 0.0)
+    assert np.all(np.diff(q) <= 1e-12)
+    assert np.isclose(qd[200], -1.25)
+
+
 @pytest.mark.parametrize("v_bad", [0.5, 5.0])
 def test_lspb_rejects_infeasible_velocity(v_bad):
-    """v must lie in (|h|/T, 2|h|/T] - other values raise ValueError."""
+    """|v| must lie in (|h|/T, 2|h|/T) - other values raise ValueError."""
     with pytest.raises(ValueError):
         lspb(0, 1, 0, 1, v_bad)

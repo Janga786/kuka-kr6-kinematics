@@ -139,9 +139,10 @@ def lspb(
     Generate an LSPB (trapezoidal-velocity) trajectory.
 
     The cruise velocity ``v`` must satisfy
-    :math:`|h|/T < |v| \\le 2|h|/T` where :math:`h = q_f - q_0` and
+    :math:`|h|/T < |v| < 2|h|/T` where :math:`h = q_f - q_0` and
     :math:`T = t_f - t_0`; otherwise no feasible blend time exists and a
-    :class:`ValueError` is raised.
+    :class:`ValueError` is raised. Only the size of ``v`` counts; the
+    direction comes from the endpoints.
 
     Returns
     -------
@@ -154,8 +155,9 @@ def lspb(
     if tb <= 0 or tb >= T / 2:
         raise ValueError(
             f"infeasible blend time tb={tb:.3f}; "
-            f"choose v in ({abs(h) / T:.3f}, {2 * abs(h) / T:.3f}] for these endpoints"
+            f"choose v in ({abs(h) / T:.3f}, {2 * abs(h) / T:.3f}) for these endpoints"
         )
+    v = np.copysign(v, h)
     a = v / tb
 
     t = np.linspace(t0, tf, num_points)
