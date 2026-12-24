@@ -2,10 +2,10 @@
 kr6_kinematics
 ==============
 
-A self-contained kinematics, dynamics-adjacent and trajectory-planning library
-for the KUKA KR 6 R900 sixx industrial manipulator.
+Kinematics and trajectories for the KUKA KR 6 R900 sixx, a six-joint
+industrial arm.
 
-The package implements, from first principles:
+The package implements:
 
 - Standard Denavit-Hartenberg parameterisation and forward kinematics
 - The geometric (body-frame agnostic) 6x6 manipulator Jacobian
@@ -14,12 +14,12 @@ The package implements, from first principles:
 - Inverse velocity kinematics via direct Jacobian inversion
 - Quintic and LSPB joint-space trajectory primitives
 - 3-D stick-figure visualisation and animation utilities
-- A programmatically generated URDF whose link frames coincide with the
-  DH frames for cross-validation against ROS / `urchin` based forward
-  kinematics
+- A generated URDF whose link frames coincide with the DH frames. It comes
+  from the same DH table, so comparing the two checks the export, not the
+  dimensions
 
-The implementation is verified against the manufacturer's data sheet
-(KUKA Roboter GmbH, 2015) and the ROS-Industrial KR 6 R900 URDF.
+The link lengths come from the ROS-Industrial KR 6 R900 URDF. Joints 1, 4, 5
+and 6 turn the opposite way from that model; see :mod:`kr6_kinematics.dh`.
 
 Public API
 ----------
