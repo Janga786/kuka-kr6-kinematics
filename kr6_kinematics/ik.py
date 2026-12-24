@@ -79,6 +79,12 @@ def ik_position(
     q
         Length-6 array of joint angles, wrapped to :math:`(-\\pi, \\pi]`.
 
+    Raises
+    ------
+    ValueError
+        If the target is out of reach for the chosen branch, or if the pose
+        has a value that is not finite.
+
     Notes
     -----
     The implementation does not check joint limits; the caller is
@@ -89,6 +95,8 @@ def ik_position(
     T = np.asarray(T_target.A) if hasattr(T_target, "A") else np.asarray(T_target)
     R_d = T[:3, :3]
     p_d = T[:3, 3]
+    if not np.all(np.isfinite(T)):
+        raise ValueError("target pose has a value that is not finite")
 
     # ---- Position sub-problem ------------------------------------------------
 
@@ -107,6 +115,9 @@ def ik_position(
     d_planar = np.sqrt(sx ** 2 + sz ** 2)
 
     cos_bend = (d_planar ** 2 - A2 ** 2 - L_FORE ** 2) / (2 * A2 * L_FORE)
+    # Outside [-1, 1] there is no triangle. The margin is for rounding at full stretch.
+    if abs(cos_bend) > 1.0 + 1e-9:
+        raise ValueError("target is out of reach for this branch")
     cos_bend = np.clip(cos_bend, -1.0, 1.0)
     bend = np.arccos(cos_bend) if elbow_up else -np.arccos(cos_bend)
 
