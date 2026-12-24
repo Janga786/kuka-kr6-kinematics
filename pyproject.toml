@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name        = "kr6-kinematics"
 version     = "1.0.0"
-description = "From-scratch forward and inverse kinematics, Jacobian analysis, and trajectory planning for the KUKA KR 6 R900 sixx."
+description = "Forward and inverse kinematics, Jacobian and joint trajectories for the KUKA KR 6 R900 sixx."
 readme      = "README.md"
 requires-python = ">=3.10"
 license     = { text = "MIT" }
 authors     = [
-    { name = "Bliss Janga" },
+    { name = "Jangara Bliss" },
 ]
 keywords    = [
     "robotics",
@@ -25,7 +25,7 @@ keywords    = [
     "denavit-hartenberg",
 ]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Education",
     "License :: OSI Approved :: MIT License",
