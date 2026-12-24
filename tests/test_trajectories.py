@@ -40,6 +40,15 @@ def test_quintic_time_grid_endpoints():
     assert np.isclose(t[-1], 2.5)
 
 
+def test_quintic_does_not_depend_on_the_start_time():
+    """The same move must give the same curve at t0 = 0 and at t0 = 1000 s."""
+    early = quintic(0, 1, 0, 1)
+    late = quintic(1000, 1001, 0, 1)
+    np.testing.assert_allclose(late[0], early[0] + 1000)
+    for a, b in zip(early[1:], late[1:], strict=True):
+        np.testing.assert_allclose(b, a, atol=1e-9)
+
+
 # ---------------------------------------------------------------------------
 # Quintic-vec
 # ---------------------------------------------------------------------------
