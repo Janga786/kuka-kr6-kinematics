@@ -76,8 +76,7 @@ def manipulability(q: ArrayLike) -> float:
     Return Yoshikawa's manipulability index :math:`w(q) = \\sqrt{\\det(J J^\\top)}`.
 
     For a non-redundant manipulator this reduces to :math:`|\\det J|`,
-    but the SVD-based form generalises naturally to redundant cases and
-    is numerically equivalent here.
+    but the form above also works for redundant arms.
     """
     J = jacobian(q)
     return float(np.sqrt(np.abs(np.linalg.det(J @ J.T))))
@@ -90,7 +89,7 @@ def is_singular(q: ArrayLike, sigma_min_threshold: float = 1e-3) -> bool:
     A configuration is flagged as singular when the smallest singular
     value of :math:`J(q)` falls below ``sigma_min_threshold``. The
     default cut-off (1e-3) is chosen empirically from the wrist
-    singularity sweep — see :mod:`scripts.05_jacobian_singularities`.
+    singularity sweep — see ``scripts/jacobian_singularities.py``.
     """
     sv_min = np.linalg.svd(jacobian(q), compute_uv=False)[-1]
     return bool(sv_min < sigma_min_threshold)

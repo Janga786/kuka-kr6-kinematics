@@ -43,7 +43,7 @@ D4 = KR6_SDH[3, 2]   # forearm length
 D6 = KR6_SDH[5, 2]   # wrist-to-flange distance
 
 # Effective forearm length and "tilt" angle when collapsing the elbow
-# offset (a3, d4) into a single planar 2R link. See accompanying report.
+# offset (a3, d4) into a single planar 2R link.
 L_FORE: float = float(np.sqrt(A3 ** 2 + D4 ** 2))
 BETA_OFF: float = float(np.arctan2(A3, D4))
 
@@ -77,7 +77,7 @@ def ik_position(
     Returns
     -------
     q
-        Length-6 array of joint angles, wrapped to :math:`(-\\pi, \\pi]`.
+        Length-6 array of joint angles, wrapped to :math:`[-\\pi, \\pi)`.
 
     Raises
     ------
@@ -156,7 +156,7 @@ def ik_position(
     q_4, q_5, q_6 = alpha_e, beta, gamma_e
 
     q = np.array([q_1, q_2, q_3, q_4, q_5, q_6])
-    # Wrap each angle to (-pi, pi].
+    # Wrap each angle to [-pi, pi).
     return ((q + np.pi) % (2 * np.pi)) - np.pi
 
 
@@ -186,8 +186,13 @@ def ik_velocity(
     Returns
     -------
     qdot
-        Length-6 vector of joint velocities. A :class:`numpy.linalg.LinAlgError`
-        is raised if the Jacobian is singular at ``q``.
+        Length-6 vector of joint velocities.
+
+    Notes
+    -----
+    Near a singularity the joint speeds grow without bound, and rounding
+    usually hides an exact one from :func:`numpy.linalg.solve`. Do not wait
+    for an error: compare the answer with :data:`kr6_kinematics.QD_MAX`.
     """
     J = jacobian(q)
     twist = np.concatenate([np.asarray(v, dtype=float), np.asarray(omega, dtype=float)])
