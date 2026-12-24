@@ -97,7 +97,8 @@ def solve_and_plot() -> None:
 
 def plot_branches() -> None:
     """Show all four position-IK branches for a single flange target."""
-    q_true = np.array([0.2, -0.8, 0.5, 0.0, 0.6, 0.0])
+    # Close enough to the base that the shoulder-back branch reaches it too.
+    q_true = np.array([0.2, -1.2, 1.0, 0.0, 0.6, 0.0])
     T_target = kr6_fk(q_true)
 
     fig = plt.figure(figsize=(14, 10))
