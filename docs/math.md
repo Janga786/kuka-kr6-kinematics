@@ -6,7 +6,7 @@ Background for the [README](../README.md): the equations behind each module, the
 
 Every revolute link contributes a homogeneous transform of the form
 
-$$
+```math
 T_{i-1}^{\,i}(\theta_i) \;=\; R_z(\theta_i)\,T_z(d_i)\,T_x(a_i)\,R_x(\alpha_i)
 \;=\;
 \begin{bmatrix}
@@ -15,19 +15,19 @@ s\theta &  c\theta\,c\alpha & -c\theta\,s\alpha & a\,s\theta \\
 0       & s\alpha           & c\alpha           & d \\
 0       & 0                 & 0                 & 1
 \end{bmatrix}.
-$$
+```
 
-Composing six of these yields the flange pose $T_0^6(q) = \prod_{i=1}^6 T_{i-1}^{\,i}(\theta_i + \theta_{0,i})$.
+Composing six of these yields the flange pose $`T_0^6(q) = \prod_{i=1}^6 T_{i-1}^{\,i}(\theta_i + \theta_{0,i})`$.
 
 ## 2. Geometric Jacobian
 
 For a serial chain of revolute joints, the *i*-th column of the 6 × 6 base-frame Jacobian is
 
-$$
+```math
 J_i(q) \;=\; \begin{bmatrix} \hat z_i \times (p_e - p_i) \\ \hat z_i \end{bmatrix},
 \qquad
 \begin{bmatrix} v_e \\ \omega_e \end{bmatrix} \;=\; J(q)\,\dot q,
-$$
+```
 
 with $\hat z_i$ the joint axis and $p_i, p_e$ the joint and end-effector positions in the base frame. Because the manipulator is non-redundant, inverse velocity kinematics reduces to `np.linalg.solve(J, twist)`.
 
@@ -35,11 +35,11 @@ with $\hat z_i$ the joint axis and $p_i, p_e$ the joint and end-effector positio
 
 The KR 6's wrist axes (A4, A5, A6) intersect at a common point. For any target pose $(R_d, p_d)$, the wrist centre is
 
-$$
+```math
 p_{\mathrm{wc}} \;=\; p_d - d_6\,R_d\,\hat z,
-$$
+```
 
-so $q_1, q_2, q_3$ are determined by the planar 2-link geometry of the upper arm and the effective forearm, and $q_4, q_5, q_6$ are recovered by ZYZ-Euler decomposition of $R_3^6 = (R_0^3)^{\!\top} R_d$. There are at most eight solutions; `ik_position` returns one, selected by `elbow_up` and `shoulder_front`. If the wrist centre is too far away or too close, the triangle does not close and `ik_position` raises `ValueError`.
+so $q_1, q_2, q_3$ are determined by the planar 2-link geometry of the upper arm and the effective forearm, and $q_4, q_5, q_6$ are recovered by ZYZ-Euler decomposition of $`R_3^6 = (R_0^3)^{\!\top} R_d`$. There are at most eight solutions; `ik_position` returns one, selected by `elbow_up` and `shoulder_front`. If the wrist centre is too far away or too close, the triangle does not close and `ik_position` raises `ValueError`.
 
 ## 4. Quintic time-scaling
 
