@@ -39,24 +39,17 @@ def test_ik_round_trip_at_ready():
 
 def test_ik_round_trip_random(rng):
     """100 random configurations must round-trip to <1e-3 mm position error."""
-    n_trials = 100
-    n_ok = 0
     pos_max = 0.0
     rot_max = 0.0
 
-    for _ in range(n_trials):
+    for _ in range(100):
         q = rng.uniform(np.maximum(Q_MIN, -2.0), np.minimum(Q_MAX, +2.0), 6)
         # avoid wrist singularity to keep IK well-conditioned
         q[4] = abs(q[4]) + 0.3
-        try:
-            pe, re = _round_trip(q, elbow_up=q[2] >= 0, shoulder_front=True)
-        except Exception:
-            continue
-        n_ok += 1
+        pe, re = _round_trip(q, elbow_up=q[2] >= 0, shoulder_front=True)
         pos_max = max(pos_max, pe)
         rot_max = max(rot_max, re)
 
-    assert n_ok >= int(0.8 * n_trials), f"only {n_ok}/{n_trials} succeeded"
     assert pos_max < 1e-6
     assert rot_max < 1e-5
 
