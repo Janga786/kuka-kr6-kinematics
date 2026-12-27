@@ -4,7 +4,8 @@
 
 Give it the joint angles of a KUKA KR 6 R900, a six-joint industrial arm, and it computes where the tool is. Give it a
 tool pose and it computes the joint angles in one step, without iterating. It also has the Jacobian and two kinds of
-trajectory. About 1,200 lines of NumPy, with 48 tests.
+trajectory. About 1,200 lines of NumPy, with 48 tests. At 100 random poses, pose to joint angles and back agrees within
+1 µm. At 30, the Jacobian agrees with finite differences within 1e-5.
 
 This is coursework: my final project for Intro to Robotics (ENGR 431) at Fort Lewis College in spring 2026, cleaned up
 into a package. It is math and simulation only. It has never run on a real arm.
