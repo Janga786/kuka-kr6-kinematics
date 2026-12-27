@@ -59,13 +59,17 @@ def quintic(
         \\end{bmatrix}
 
     for the polynomial coefficients :math:`a_k`, then evaluates
-    :math:`q,\\dot q,\\ddot q` on a uniform time grid.
+    :math:`q,\\dot q,\\ddot q` on a uniform time grid. The system is solved
+    with time counted from the start of the move, so :math:`t_0 = 0` in it.
 
     Returns
     -------
     t, q, qd, qdd
         Time grid and the position, velocity and acceleration profiles.
     """
+    # Solve in time since the start. In absolute time the system loses its
+    # precision as t0 grows: a move of 1 was off by 20 at t0 = 1000 s.
+    t_start, t0, tf = t0, 0.0, tf - t0
     M = np.array([
         [1, t0, t0 ** 2,   t0 ** 3,    t0 ** 4,    t0 ** 5   ],
         [0,  1, 2 * t0,    3 * t0 ** 2, 4 * t0 ** 3, 5 * t0 ** 4],
@@ -81,7 +85,7 @@ def quintic(
     q   = a0 + a1 * t + a2 * t ** 2 + a3 * t ** 3 + a4 * t ** 4 + a5 * t ** 5
     qd  = a1 + 2 * a2 * t + 3 * a3 * t ** 2 + 4 * a4 * t ** 3 + 5 * a5 * t ** 4
     qdd = 2 * a2 + 6 * a3 * t + 12 * a4 * t ** 2 + 20 * a5 * t ** 3
-    return t, q, qd, qdd
+    return t_start + t, q, qd, qdd
 
 
 def quintic_vec(
@@ -135,9 +139,10 @@ def lspb(
     Generate an LSPB (trapezoidal-velocity) trajectory.
 
     The cruise velocity ``v`` must satisfy
-    :math:`|h|/T < |v| \\le 2|h|/T` where :math:`h = q_f - q_0` and
+    :math:`|h|/T < |v| < 2|h|/T` where :math:`h = q_f - q_0` and
     :math:`T = t_f - t_0`; otherwise no feasible blend time exists and a
-    :class:`ValueError` is raised.
+    :class:`ValueError` is raised. Only the size of ``v`` counts; the
+    direction comes from the endpoints.
 
     Returns
     -------
@@ -150,8 +155,9 @@ def lspb(
     if tb <= 0 or tb >= T / 2:
         raise ValueError(
             f"infeasible blend time tb={tb:.3f}; "
-            f"choose v in ({abs(h) / T:.3f}, {2 * abs(h) / T:.3f}] for these endpoints"
+            f"choose v in ({abs(h) / T:.3f}, {2 * abs(h) / T:.3f}) for these endpoints"
         )
+    v = np.copysign(v, h)
     a = v / tb
 
     t = np.linspace(t0, tf, num_points)

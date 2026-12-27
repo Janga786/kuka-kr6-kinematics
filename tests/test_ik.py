@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from kr6_kinematics import (
     Q_MAX,
@@ -38,24 +39,17 @@ def test_ik_round_trip_at_ready():
 
 def test_ik_round_trip_random(rng):
     """100 random configurations must round-trip to <1e-3 mm position error."""
-    n_trials = 100
-    n_ok = 0
     pos_max = 0.0
     rot_max = 0.0
 
-    for _ in range(n_trials):
+    for _ in range(100):
         q = rng.uniform(np.maximum(Q_MIN, -2.0), np.minimum(Q_MAX, +2.0), 6)
         # avoid wrist singularity to keep IK well-conditioned
         q[4] = abs(q[4]) + 0.3
-        try:
-            pe, re = _round_trip(q, elbow_up=q[2] >= 0, shoulder_front=True)
-        except Exception:
-            continue
-        n_ok += 1
+        pe, re = _round_trip(q, elbow_up=q[2] >= 0, shoulder_front=True)
         pos_max = max(pos_max, pe)
         rot_max = max(rot_max, re)
 
-    assert n_ok >= int(0.8 * n_trials), f"only {n_ok}/{n_trials} succeeded"
     assert pos_max < 1e-6
     assert rot_max < 1e-5
 
@@ -73,20 +67,45 @@ def test_ik_elbow_branches_satisfy_target():
         )
 
 
-def test_ik_shoulder_back_returns_kinematically_valid_pose():
-    """
-    The shoulder-back branch returns an alternate (over-the-top) configuration
-    that, by construction, places the wrist centre on the opposite side of the
-    base column. We verify the *configuration* is well-formed (no NaNs, joints
-    finite) rather than that the pose is identical, since the formulation was
-    not designed for over-the-top symmetry of the orientation sub-problem.
-    """
-    q_true = np.array([0.2, -0.8, 0.5, 0.0, 0.6, 0.0])
-    T_target = kr6_fk(q_true)
-    for elbow_up in (True, False):
-        q = ik_position(T_target, elbow_up=elbow_up, shoulder_front=False)
-        assert q.shape == (6,)
-        assert np.all(np.isfinite(q))
+def test_ik_shoulder_back_reaches_the_target_or_raises(rng):
+    """The shoulder-back branch reaches fewer points, but it never misses."""
+    n_solved = 0
+    n_raised = 0
+    for _ in range(200):
+        q_true = rng.uniform(Q_MIN, Q_MAX)
+        for elbow_up in (True, False):
+            try:
+                pos_err, rot_err = _round_trip(q_true, elbow_up=elbow_up, shoulder_front=False)
+            except ValueError:
+                n_raised += 1
+                continue
+            n_solved += 1
+            assert pos_err < 1e-9
+            assert rot_err < 1e-9
+    assert n_solved > 0 and n_raised > 0
+
+
+@pytest.mark.parametrize("elbow_up", [True, False])
+def test_ik_raises_when_the_target_is_out_of_reach(elbow_up):
+    """A point 5 m away, and one the shoulder-back branch misses by 23 mm."""
+    far = kr6_fk(Q_READY).A.copy()
+    far[:3, 3] = [5.0, 0.0, 0.4]
+    with pytest.raises(ValueError, match="out of reach"):
+        ik_position(far, elbow_up=elbow_up)
+
+    near = kr6_fk([0.2, -0.8, 0.5, 0.0, 0.6, 0.0])
+    ik_position(near, elbow_up=elbow_up)
+    with pytest.raises(ValueError, match="out of reach"):
+        ik_position(near, elbow_up=elbow_up, shoulder_front=False)
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf])
+@pytest.mark.parametrize("cell", [(0, 0), (0, 3)])
+def test_ik_raises_when_the_target_is_not_finite(bad, cell):
+    T = kr6_fk(Q_READY).A.copy()
+    T[cell] = bad
+    with pytest.raises(ValueError, match="not finite"):
+        ik_position(T)
 
 
 def test_ik_velocity_matches_jacobian_inverse():

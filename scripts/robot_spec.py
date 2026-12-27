@@ -39,7 +39,7 @@ def main() -> None:
         ("",                  "A5 / A6 driven via a toothed-belt 'in-line wrist'"),
         ("",                  "(axes 4-5-6 meet at a single point)."),
         ("Sensing",           "Rotary resolvers per axis"),
-        ("Source",            "KUKA operating instructions manual (2015)"),
+        ("Source",            "KUKA operating instructions manual (2015), not re-checked"),
     ]
     print()
     for k, v in spec:

@@ -11,8 +11,8 @@ Verification
 ------------
 The analytic Jacobian is checked column-by-column against a central-
 finite-difference approximation of the same quantity, evaluated at 50
-random configurations.  The reported max-norm error should be of order
-``1e-7`` on a typical CPU.
+random configurations.  The reported max-norm error should be well below
+``1e-7``.
 
 Outputs
 -------

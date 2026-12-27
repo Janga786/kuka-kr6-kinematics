@@ -33,9 +33,8 @@ def test_urdf_fk_matches_dh_fk(tmp_path):
     T_urdf = list(fk_urdf.values())[-1]
     T_dh = kr6_fk(Q_READY).A
 
-    # rpy_from_R loses ~5 decimals when round-tripping. The position
-    # tolerance below (5e-5 m = 50 μm) is well within the manufacturer-
-    # specified ±0.03 mm repeatability of the arm.
+    # The URDF text keeps four decimals, so its angles are rounded to 5e-5 rad.
+    # That moves the flange by a few micrometres. The limit below is 50 μm.
     np.testing.assert_allclose(T_urdf[:3, 3], T_dh[:3, 3], atol=5e-5)
     np.testing.assert_allclose(T_urdf[:3, :3], T_dh[:3, :3], atol=1e-4)
 
@@ -49,5 +48,5 @@ def test_urdf_committed_file_in_sync():
     generated = build_urdf_string()
     assert committed.strip() == generated.strip(), (
         "urdf/kr6_sdh.urdf is out of sync with build_urdf_string(); "
-        "regenerate via `python scripts/08_urdf_visualization.py`"
+        "regenerate via `python scripts/urdf_demo.py`"
     )

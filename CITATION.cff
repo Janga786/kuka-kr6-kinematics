@@ -1,19 +1,18 @@
 cff-version: 1.2.0
-title: "KUKA KR 6 R900 sixx — Complete Kinematics Suite"
+title: "KUKA KR 6 R900 sixx kinematics"
 message: "If you use this software in academic or industrial work, please cite as below."
 type: software
 authors:
   - family-names: Bliss
     given-names: Jangara
 abstract: >-
-  A from-scratch implementation of forward and inverse kinematics, the
+  Forward and inverse kinematics, the
   geometric Jacobian, singularity diagnostics, and joint- and task-space
-  trajectory planning for the KUKA KR 6 R900 sixx six-degree-of-freedom
-  industrial manipulator. Includes a programmatically generated URDF whose
-  link frames coincide with the analytic DH frames, and a verification
-  test-suite that checks the implementation against the manufacturer's
-  data sheet, finite-difference derivatives, and the ``urchin`` URDF
-  forward-kinematics engine.
+  trajectories for the KUKA KR 6 R900 sixx six-axis industrial arm.
+  Includes a generated URDF whose link frames coincide with the DH frames,
+  and tests that check the Jacobian against finite differences, the inverse
+  kinematics against the forward model, and the URDF export with
+  ``urchin``.
 keywords:
   - robotics
   - kinematics
@@ -25,4 +24,4 @@ keywords:
   - denavit-hartenberg
 license: MIT
 version: "1.0.0"
-date-released: "2025-04-29"
+date-released: "2026-04-29"

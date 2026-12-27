@@ -32,8 +32,7 @@ make test                             # runs the full pytest suite
 - **Type hints:** encouraged on public APIs, optional internally. The
   package ships `py.typed` and is checked with mypy in `make typecheck`.
 - **Tests:** every change to `kr6_kinematics/` must keep the existing
-  39-test suite green and ideally add a new test that exercises the
-  change.
+  tests green and ideally add a new test that exercises the change.
 - **Docstrings:** reStructuredText / NumPy style. Lead with one-line
   summary, then a short prose description, then `Parameters`,
   `Returns`, `Notes`.

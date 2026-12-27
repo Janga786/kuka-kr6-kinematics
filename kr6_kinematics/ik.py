@@ -43,7 +43,7 @@ D4 = KR6_SDH[3, 2]   # forearm length
 D6 = KR6_SDH[5, 2]   # wrist-to-flange distance
 
 # Effective forearm length and "tilt" angle when collapsing the elbow
-# offset (a3, d4) into a single planar 2R link. See accompanying report.
+# offset (a3, d4) into a single planar 2R link.
 L_FORE: float = float(np.sqrt(A3 ** 2 + D4 ** 2))
 BETA_OFF: float = float(np.arctan2(A3, D4))
 
@@ -77,7 +77,13 @@ def ik_position(
     Returns
     -------
     q
-        Length-6 array of joint angles, wrapped to :math:`(-\\pi, \\pi]`.
+        Length-6 array of joint angles, wrapped to :math:`[-\\pi, \\pi)`.
+
+    Raises
+    ------
+    ValueError
+        If the target is out of reach for the chosen branch, or if the pose
+        has a value that is not finite.
 
     Notes
     -----
@@ -89,6 +95,8 @@ def ik_position(
     T = np.asarray(T_target.A) if hasattr(T_target, "A") else np.asarray(T_target)
     R_d = T[:3, :3]
     p_d = T[:3, 3]
+    if not np.all(np.isfinite(T)):
+        raise ValueError("target pose has a value that is not finite")
 
     # ---- Position sub-problem ------------------------------------------------
 
@@ -107,6 +115,9 @@ def ik_position(
     d_planar = np.sqrt(sx ** 2 + sz ** 2)
 
     cos_bend = (d_planar ** 2 - A2 ** 2 - L_FORE ** 2) / (2 * A2 * L_FORE)
+    # Outside [-1, 1] there is no triangle. The margin is for rounding at full stretch.
+    if abs(cos_bend) > 1.0 + 1e-9:
+        raise ValueError("target is out of reach for this branch")
     cos_bend = np.clip(cos_bend, -1.0, 1.0)
     bend = np.arccos(cos_bend) if elbow_up else -np.arccos(cos_bend)
 
@@ -145,7 +156,7 @@ def ik_position(
     q_4, q_5, q_6 = alpha_e, beta, gamma_e
 
     q = np.array([q_1, q_2, q_3, q_4, q_5, q_6])
-    # Wrap each angle to (-pi, pi].
+    # Wrap each angle to [-pi, pi).
     return ((q + np.pi) % (2 * np.pi)) - np.pi
 
 
@@ -175,8 +186,13 @@ def ik_velocity(
     Returns
     -------
     qdot
-        Length-6 vector of joint velocities. A :class:`numpy.linalg.LinAlgError`
-        is raised if the Jacobian is singular at ``q``.
+        Length-6 vector of joint velocities.
+
+    Notes
+    -----
+    Near a singularity the joint speeds grow without bound, and rounding
+    usually hides an exact one from :func:`numpy.linalg.solve`. Do not wait
+    for an error: compare the answer with :data:`kr6_kinematics.QD_MAX`.
     """
     J = jacobian(q)
     twist = np.concatenate([np.asarray(v, dtype=float), np.asarray(omega, dtype=float)])

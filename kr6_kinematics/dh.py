@@ -20,8 +20,17 @@ where :math:`a_i, \\alpha_i, d_i` are link constants and :math:`\\theta_i`
 is the joint variable for revolute joint *i*.
 
 The link constants below are taken from the ROS-Industrial URDF for the
-KR 6 R900 sixx, cross-checked against the KUKA operating instructions
-manual (2015). All units are SI (metres and radians).
+KR 6 R900 sixx. The joint limits and speeds have the same values as in
+that file. All units are SI (metres and radians).
+
+Joint directions
+----------------
+
+Joints 1, 4, 5 and 6 turn the opposite way from the ROS-Industrial URDF.
+The zero pose is the same. To compare the two, negate those four angles:
+``q_ros = q * [-1, 1, 1, -1, -1, -1]``. The flange positions then agree,
+and the flange frame differs by a fixed half turn about its z-axis. Do not
+send angles from this package to a robot without checking each direction.
 """
 
 from __future__ import annotations
@@ -49,7 +58,7 @@ KR6_SDH: NDArray[np.float64] = np.array([
 
 
 # ---------------------------------------------------------------------------
-# Joint limits and velocity limits (KUKA KR 6 R900 sixx data sheet)
+# Joint limits and velocity limits (same values as the ROS-Industrial URDF)
 # ---------------------------------------------------------------------------
 
 Q_MIN: NDArray[np.float64] = np.array(
